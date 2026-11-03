@@ -63,6 +63,8 @@ const tabViews: Record<string, HTMLElement> = {
   sources: $("sources-view"),
 };
 
+const TAB_SUBS: Record<string, string> = { comic: "Comic", novel: "Novel", sources: "Web" };
+
 function switchTab(name: string) {
   for (const [key, view] of Object.entries(tabViews)) {
     view.classList.toggle("hidden", key !== name);
@@ -70,6 +72,7 @@ function switchTab(name: string) {
   document.querySelectorAll<HTMLButtonElement>(".tab").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === name);
   });
+  $("app-tab-sub").textContent = TAB_SUBS[name] ?? "";
   appShell.classList.remove("chrome-hidden"); // 切分頁時顯示底部選單
   localStorage.setItem("activeTab", name);
 }
@@ -391,6 +394,7 @@ async function doCheckUpdate(silent: boolean) {
 // ---------- 事件繫結 ----------
 pageImage.addEventListener("load", () => pageImage.classList.add("loaded"));
 $("btn-pick-folder").addEventListener("click", pickFolder);
+$("btn-pick-folder-empty").addEventListener("click", pickFolder);
 $("btn-refresh").addEventListener("click", loadLibrary);
 $("btn-back").addEventListener("click", exitReader);
 $("zone-next").addEventListener("click", nextPage);
@@ -401,6 +405,25 @@ $("btn-fullscreen").addEventListener("click", toggleFullscreen);
 $("btn-fullscreen-app").addEventListener("click", toggleFullscreen);
 $("btn-fullscreen-novel").addEventListener("click", toggleFullscreen);
 $("btn-check-update").addEventListener("click", () => doCheckUpdate(false));
+
+// 「更多」選單：點按鈕開關，點選單項目或選單外即關閉
+const moreBtn = $("btn-more");
+const moreMenu = $("more-menu");
+function setMoreMenu(open: boolean) {
+  moreMenu.classList.toggle("hidden", !open);
+  moreBtn.setAttribute("aria-expanded", String(open));
+}
+moreBtn.addEventListener("click", (ev) => {
+  ev.stopPropagation();
+  setMoreMenu(moreMenu.classList.contains("hidden"));
+});
+moreMenu.addEventListener("click", (ev) => {
+  if ((ev.target as HTMLElement).closest("button")) setMoreMenu(false);
+});
+document.addEventListener("click", (ev) => {
+  if (!moreMenu.contains(ev.target as Node)) setMoreMenu(false);
+});
+
 $("btn-passwords").addEventListener("click", async () => {
   await renderPasswordList();
   pwmgrDialog.showModal();
@@ -502,6 +525,7 @@ function cycleTheme() {
 const themeFab = $<HTMLButtonElement>("theme-fab");
 themeFab.addEventListener("click", cycleTheme);
 themeFab.addEventListener("animationend", () => themeFab.classList.remove("switching"));
+$("btn-theme").addEventListener("click", cycleTheme);
 
 // ---------- 啟動 ----------
 if (isAndroid) document.body.classList.add("android");
@@ -519,11 +543,10 @@ initSources();
 initBrowse(appShell);
 
 // 底部列自動隱藏：首頁（主選單＋工具列）與漫畫閱讀器
-const sourcesWrapEl = document.querySelector<HTMLElement>(".sources-wrap")!;
 setupAutoHideBar({
   onShow: () => appShell.classList.remove("chrome-hidden"),
   onHide: () => appShell.classList.add("chrome-hidden"),
-  scrollEls: [archiveGrid, $("novel-grid"), sourcesWrapEl],
+  scrollEls: Object.values(tabViews),
   rootEl: appShell,
   handleEl: $("home-bar-handle"),
   isActive: () => !appShell.classList.contains("hidden"),

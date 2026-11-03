@@ -14,91 +14,150 @@
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
-    <!-- 主畫面（三個分頁） -->
+    <!-- 主畫面（三個分頁）：頂部標題列 + 可捲動內容 + 底部分頁列 -->
     <div id="app-shell">
-      <header class="masthead">
-        <div class="masthead-title">
+      <header class="app-top">
+        <div class="app-brand">
           <h1>書庫</h1>
-          <span class="masthead-sub">Comic · Novel · Web</span>
+          <span id="app-tab-sub" class="app-brand-sub">Comic</span>
         </div>
-        <nav class="tabs">
-          <button class="tab active" data-tab="comic">漫畫</button>
-          <button class="tab" data-tab="novel">小說</button>
-          <button class="tab" data-tab="sources">線上資源</button>
-        </nav>
         <div class="spacer"></div>
-        <nav class="masthead-actions">
-          <button id="btn-passwords">密碼管理</button>
-          <button id="btn-check-update">檢查更新</button>
-          <button id="btn-fullscreen-app" class="desktop-only" title="切換全螢幕">全螢幕</button>
-        </nav>
+        <button id="btn-theme" class="icon-btn" type="button" aria-label="切換色彩模式" title="切換色彩模式（和紙 / 護眼 / 夜墨）">
+          <svg class="ico g-sun" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4.1" />
+            <path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6" />
+          </svg>
+          <svg class="ico g-leaf" viewBox="0 0 24 24">
+            <path d="M20 4s-9-1.1-14 4c-3 3-3.1 8.1-1 10.2 2.1 2.1 7.2 2 10.2-1C20 12 20 4 20 4z" />
+            <path d="M8 16.5C11 12.5 14.2 9.4 18.3 7.2" />
+          </svg>
+          <svg class="ico g-moon" viewBox="0 0 24 24">
+            <path d="M20.5 14.8A8.2 8.2 0 0 1 9.3 3.6 7.1 7.1 0 1 0 20.5 14.8z" />
+          </svg>
+        </button>
+        <div class="menu-wrap">
+          <button id="btn-more" class="icon-btn" type="button" aria-label="更多" title="更多" aria-haspopup="menu" aria-expanded="false">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="18.5" cy="12" r="1.2" /></svg>
+          </button>
+          <div id="more-menu" class="pop-menu hidden" role="menu">
+            <button id="btn-passwords" role="menuitem">密碼管理</button>
+            <button id="btn-check-update" role="menuitem">檢查更新</button>
+            <button id="btn-fullscreen-app" class="desktop-only" role="menuitem">全螢幕</button>
+            <div class="pop-menu-foot"><span id="app-version"></span> · © stevedaydream</div>
+          </div>
+        </div>
       </header>
 
       <!-- 漫畫書庫 -->
       <section id="library-view" class="tab-view">
-        <div class="folder-row">
-          <button id="btn-pick-folder" class="primary">選擇資料夾</button>
-          <span class="folder-label">來源</span>
-          <span id="folder-path" class="folder-path">尚未選擇資料夾</span>
+        <div class="section-head">
+          <span class="section-label">漫畫資料夾</span>
+          <span id="folder-path" class="folder-path">尚未選擇</span>
           <div class="spacer"></div>
-          <button id="btn-refresh" title="重新整理">重新整理</button>
+          <button id="btn-pick-folder" class="icon-btn" aria-label="選擇資料夾" title="選擇資料夾">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h4l2 2h7A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" /></svg>
+          </button>
+          <button id="btn-refresh" class="icon-btn" aria-label="重新整理" title="重新整理">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" /><path d="M19.5 4.5v4h-4" /></svg>
+          </button>
         </div>
         <main id="archive-grid" class="archive-grid">
-          <p class="empty-hint">請先選擇含有壓縮檔（ZIP・CBZ・7Z・RAR・CBR）的資料夾</p>
+          <div class="empty-hint">
+            選擇放漫畫壓縮檔的資料夾
+            <small>ZIP · CBZ · 7Z · RAR · CBR</small>
+            <button id="btn-pick-folder-empty">選擇資料夾</button>
+          </div>
         </main>
       </section>
 
       <!-- 小說書庫 -->
       <section id="novel-view" class="tab-view hidden">
-        <div class="folder-row">
-          <span class="folder-label">書源</span>
-          <button id="btn-open-browse" class="primary">瀏覽黃金屋（分類·搜尋·我的最愛）</button>
-          <div class="spacer"></div>
-          <button id="btn-preload-mgr" title="離線預載管理">離線預載</button>
+        <div class="section-head">
+          <span class="section-label">線上書源</span>
         </div>
-        <div class="folder-row">
-          <span class="folder-label">網址</span>
-          <input id="webnovel-url" type="text" placeholder="或貼上任意小說章節網址，自動解析純內文…" autocomplete="off" />
-          <button id="webnovel-go" class="primary">開始閱讀</button>
+        <button id="btn-open-browse" class="feature-card">
+          <span class="feature-text">
+            <span class="feature-title">瀏覽黃金屋</span>
+            <span class="feature-sub">分類 · 搜尋 · 我的最愛</span>
+          </span>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+        </button>
+        <div class="url-row">
+          <label class="url-field">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1" /><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" /></svg>
+            <input id="webnovel-url" type="text" placeholder="貼上章節網址，自動解析純內文" autocomplete="off" />
+            <button id="webnovel-go" class="url-go" type="button" aria-label="開始閱讀" title="開始閱讀">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </button>
+          </label>
+          <button id="btn-preload-mgr" class="pill-btn" title="離線預載管理">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" /></svg>
+            預載
+          </button>
         </div>
         <div id="webnovel-shelf-wrap" class="shelf-wrap hidden">
+          <div class="section-head">
+            <span class="section-label">網路書架</span>
+          </div>
           <div id="webnovel-shelf" class="sources-grid"></div>
         </div>
-        <div class="folder-row">
-          <button id="btn-pick-novel-folder" class="primary">選擇資料夾</button>
-          <span class="folder-label">本地</span>
-          <span id="novel-folder-path" class="folder-path">尚未選擇資料夾</span>
+        <div class="section-head">
+          <span class="section-label">本地書庫</span>
+          <span id="novel-folder-path" class="folder-path">尚未選擇</span>
           <div class="spacer"></div>
-          <button id="btn-refresh-novels" title="重新整理">重新整理</button>
+          <button id="btn-pick-novel-folder" class="icon-btn" aria-label="選擇資料夾" title="選擇資料夾">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h4l2 2h7A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" /></svg>
+          </button>
+          <button id="btn-refresh-novels" class="icon-btn" aria-label="重新整理" title="重新整理">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" /><path d="M19.5 4.5v4h-4" /></svg>
+          </button>
         </div>
         <main id="novel-grid" class="archive-grid">
-          <p class="empty-hint">請先選擇含有電子書的資料夾（TXT・EPUB・MOBI・AZW3，TXT 自動偵測編碼）</p>
+          <div class="empty-hint">
+            選擇放電子書的資料夾
+            <small>TXT · EPUB · MOBI · AZW3</small>
+            <button id="btn-pick-novel-folder-empty">選擇資料夾</button>
+          </div>
         </main>
       </section>
 
       <!-- 線上資源 -->
       <section id="sources-view" class="tab-view hidden">
-        <div class="folder-row">
-          <span class="folder-label">說明</span>
-          <span class="folder-note">連結以獨立視窗開啟，並套用基本廣告與彈窗阻擋；可自行新增來源</span>
+        <div class="section-head">
+          <span class="section-label">常用網站</span>
         </div>
+        <p class="section-note">以獨立視窗開啟，並套用基本廣告與彈窗阻擋</p>
         <main class="sources-wrap">
           <div id="sources-grid" class="sources-grid"></div>
+          <div class="section-head">
+            <span class="section-label">新增來源</span>
+          </div>
           <form id="source-add-form" class="source-add">
             <input id="source-name" type="text" placeholder="名稱" autocomplete="off" />
             <input id="source-url" type="text" placeholder="https://…" autocomplete="off" />
-            <button type="submit" class="primary">新增來源</button>
+            <button type="submit" class="primary">新增</button>
           </form>
         </main>
       </section>
 
-      <!-- 底部選單收起時的拉把（上滑或點此叫出） -->
-      <div id="home-bar-handle" class="bar-handle" title="上滑或點此叫出選單"></div>
+      <!-- 底部分頁列：捲動內容時收起，上滑或點拉把叫出 -->
+      <nav class="tab-bar">
+        <button class="tab active" data-tab="comic">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M4 12h16M12 4v8M9 12v8" /></svg>
+          漫畫
+        </button>
+        <button class="tab" data-tab="novel">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5.2 8 4.5 4 4.5v14c4 0 6.5.7 8 2 1.5-1.3 4-2 8-2v-14c-4 0-6.5.7-8 2z" /><path d="M12 6.5v14" /></svg>
+          小說
+        </button>
+        <button class="tab" data-tab="sources">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z" /></svg>
+          線上資源
+        </button>
+      </nav>
 
-      <!-- 頁尾：版本 · 製作者 -->
-      <footer id="app-footer" class="app-footer">
-        <span id="app-version"></span> · © stevedaydream
-      </footer>
+      <!-- 底部分頁列收起時的拉把（上滑或點此叫出） -->
+      <div id="home-bar-handle" class="bar-handle" title="上滑或點此叫出選單"></div>
     </div>
 
     <!-- 漫畫閱讀畫面 -->

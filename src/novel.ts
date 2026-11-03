@@ -1102,6 +1102,7 @@ export function initNovel(shell: HTMLElement) {
   appShell = shell;
 
   $("btn-pick-novel-folder").addEventListener("click", pickNovelFolder);
+  $("btn-pick-novel-folder-empty").addEventListener("click", pickNovelFolder);
   $("btn-refresh-novels").addEventListener("click", loadNovels);
   $("novel-back").addEventListener("click", closeNovelReader);
 
