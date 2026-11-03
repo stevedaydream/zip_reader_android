@@ -1,6 +1,6 @@
 [package]
 name = "comic-reader"
-version = "0.2.7"
+version = "0.2.8"
 description = "漫畫壓縮檔閱讀器"
 authors = ["you"]
 edition = "2021"
