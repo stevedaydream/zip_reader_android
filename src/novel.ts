@@ -365,36 +365,8 @@ function toggleBottomBar() {
     triggerAutoPageDelay();
   }
 }
-/** 翻頁時短暫標示邊界段落（下一頁＝離開頁的最後一段；上一頁＝頂部第一段），翻完淡出 */
-function markBoundaryParagraph(dir: number) {
-  const vb = novelScroll.getBoundingClientRect();
-  let target: HTMLElement | null = null;
-  if (dir > 0) {
-    // 下一頁：取「起點仍在畫面內」的最後一段（底部邊界），翻頁後它會落在新頁上方
-    for (const p of paragraphs) {
-      if (p.getBoundingClientRect().top < vb.bottom - 4) target = p;
-      else break;
-    }
-  } else {
-    // 上一頁：取第一個「底部仍在畫面內」的段落（頂部邊界）
-    for (const p of paragraphs) {
-      if (p.getBoundingClientRect().bottom > vb.top + 4) {
-        target = p;
-        break;
-      }
-    }
-  }
-  if (!target) return;
-  novelContent.querySelectorAll("p.page-mark").forEach((el) => el.classList.remove("page-mark"));
-  const el = target;
-  void el.offsetWidth; // 重觸發動畫
-  el.classList.add("page-mark");
-  window.setTimeout(() => el.classList.remove("page-mark"), 1500);
-}
-
 /** 平滑捲動約一個螢幕（dir=1 下一頁、-1 上一頁） */
 function pageScroll(dir: number) {
-  markBoundaryParagraph(dir);
   novelScroll.scrollBy({ top: dir * novelScroll.clientHeight * 0.85, behavior: "smooth" });
 }
 
@@ -910,7 +882,14 @@ function speakCurrent() {
   clearHighlight();
   p.classList.add("speaking");
   p.scrollIntoView({ block: "center", behavior: "smooth" });
-  const text = p.textContent ?? "";
+  // 朗讀時略過波浪號（~ ～ 〜 ∼ 等），避免被唸成「波浪號」
+  const text = (p.textContent ?? "").replace(/[~～〜∼〰]+/g, " ").trim();
+  if (!text) {
+    // 整段只有符號：直接跳下一段，避免 TTS 不回報完成而卡住
+    ttsPos++;
+    speakCurrent();
+    return;
+  }
 
   if (isAndroid) {
     // 原生 TextToSpeech：唸完由外掛 "done" 事件推進下一段
